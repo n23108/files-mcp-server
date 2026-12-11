@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "files-mcp-server": {
+      "command": "<PATH_TO_YOUR_LOCAL_CLONE>/.venv/Scripts/python.exe",
+      "args": ["<PATH_TO_YOUR_LOCAL_CLONE>/main.py"],
+      "env": {
+        "FILES_ROOT": "<PATH_TO_ALLOWED_FOLDER>"
+      }
+    }
+  }
+}

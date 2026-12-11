@@ -1,0 +1,15 @@
+[project]
+name = "files-mcp-server"
+version = "0.1.0"
+description = "Local MCP server that gives AI agents safe access to files inside one allowed folder"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp[cli]>=1.2,<2.0",
+    "python-dotenv>=1.0.0,<2.0",
+    "pydantic>=2.5,<3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

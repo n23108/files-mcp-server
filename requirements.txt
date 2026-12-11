@@ -1,0 +1,4 @@
+mcp[cli]>=1.2,<2.0
+python-dotenv>=1.0.0,<2.0
+pydantic>=2.5,<3.0
+pytest>=8.0
