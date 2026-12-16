@@ -40,18 +40,51 @@ files-mcp-server/
 
 ## 🛠️ Available Tools
 
+Every tool returns the same structure: `ok`, `data` and `error` (`code`, `message`, `hint`, `details`).
+
 ### list_files
 List files and subfolders in a folder (folders first), with size and last modified date.
 
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `folder` | `.` | Folder relative to the allowed root |
+| `max_items` | `200` | Maximum entries to return (1-1000) |
+
+Example: `{"folder": "courses", "max_items": 50}`
+
 ### read_file
-Read a UTF-8 text file. Long files are truncated by `max_chars`.
+Read a UTF-8 text file. Long files are cut and marked with `truncated: true`.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `path` | required | File path relative to the allowed root |
+| `max_chars` | `20000` | Maximum characters to return (1000-200000) |
+
+Example: `{"path": "courses/notes.txt"}`
 
 ### search_text
 Search for a word inside files of one extension, recursively. Returns file, line number and line text.
 
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `word` | required | Text to search for (1-200 characters) |
+| `folder` | `.` | Folder to search in |
+| `extension` | `.txt` | File extension, including the dot |
+| `case_sensitive` | `false` | Match upper/lower case exactly |
+| `max_results` | `50` | Maximum matching lines (1-500) |
+
+Example: `{"word": "recursion", "extension": ".md"}`
+
 ### organize_by_type
 Move files into subfolders by extension (`pdf/`, `docx/`, `jpg/`...).
 Runs as a **dry run by default**: it only returns the plan. Files are moved only with `dry_run=false`. Existing files are never overwritten.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `folder` | `.` | Folder to organize |
+| `dry_run` | `true` | Return the plan without moving anything |
+
+Example: `{"folder": ".", "dry_run": false}`
 
 ---
 
@@ -75,9 +108,11 @@ Runs as a **dry run by default**: it only returns the plan. Files are moved only
 
 ## ▶️ Running as a Local MCP Server
 
-Create a virtual environment and install dependencies (on Windows use `py` if `python` is not found):
+Clone the project, create a virtual environment and install dependencies (on Windows use `py` if `python` is not found):
 
 ```bash
+git clone https://github.com/n23108/files-mcp-server.git
+cd files-mcp-server
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -88,6 +123,8 @@ Run the tests:
 ```bash
 pytest
 ```
+
+The tests run on an in-memory file system (`pyfakefs`), so they need no real files, network or configuration.
 
 Test the server without AI, in the MCP Inspector:
 
@@ -133,6 +170,11 @@ Click **Start** above the server name, then use Copilot Chat in **Agent** mode.
 Instead of `env` in the config, you can also copy `.env.example` to `.env` and set `FILES_ROOT` there.
 If `FILES_ROOT` is not set at all, the server uses your `Documents` folder.
 
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `FILES_ROOT` | `Documents` | The only folder the server may access |
+| `TOOL_TIMEOUT_SECONDS` | `30` | Maximum run time of a single tool call |
+
 ---
 
 ## 🧾 Error Codes Reference
@@ -147,6 +189,8 @@ If `FILES_ROOT` is not set at all, the server uses your `Documents` folder.
 | `not_a_file` | Expected a file, got a folder | read_file | Pass a file path |
 | `not_a_text_file` | File is not UTF-8 text | read_file | Only text files can be read |
 | `permission_denied` | The OS refused access | Any tool | Check folder permissions |
+| `timeout` | The operation took too long | search_text, organize_by_type | Use a smaller folder or increase `TOOL_TIMEOUT_SECONDS` |
+| `internal_error` | Unexpected failure | Any tool | Check the server log (`stderr`) |
 
 ---
 
@@ -182,6 +226,8 @@ If `FILES_ROOT` is not set at all, the server uses your `Documents` folder.
 ## 🔒 Security
 
 - Every path is resolved and checked against `FILES_ROOT`, so `..` and absolute paths outside it are rejected.
+- Symbolic links that point outside `FILES_ROOT` are not followed.
+- Every tool call has a time limit, and a search or organize that times out stops its work.
 - No shell commands are executed.
 - The only tool that changes files (`organize_by_type`) is a dry run by default and never overwrites.
 

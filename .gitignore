@@ -7,10 +7,17 @@ wheels/
 *.egg-info
 
 # Virtual environments
-.venv
+.venv/
+venv/
+
+# Local configuration
 .env
 .vscode/
-
+.idea/
 mcp.json
 .mcp.json
+
+# Caches and logs
 .pytest_cache/
+.ruff_cache/
+*.log

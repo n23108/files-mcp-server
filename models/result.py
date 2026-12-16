@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -13,11 +14,11 @@ class ErrorInfo(BaseModel):
         ...,
         description="Human-readable message for the user or agent."
     )
-    hint: Optional[str] = Field(
+    hint: str | None = Field(
         None,
-        description="Guidance for fixing the issue (e.g., gh auth login)."
+        description="Guidance for fixing the issue (e.g., use a path relative to the allowed root)."
     )
-    details: Dict[str, Any] = Field(
+    details: dict[str, Any] = Field(
         default_factory=dict,
         description="Technical or diagnostic details."
     )
@@ -28,11 +29,11 @@ class ToolResult(BaseModel):
         ...,
         description="Indicates whether the operation succeeded."
     )
-    data: Dict[str, Any] = Field(
+    data: dict[str, Any] = Field(
         default_factory=dict,
         description="Result or output of the operation."
     )
-    error: Optional[ErrorInfo] = Field(
+    error: ErrorInfo | None = Field(
         None,
         description="Present only if ok is false."
     )
